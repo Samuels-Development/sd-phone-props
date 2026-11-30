@@ -14,14 +14,18 @@ Streams the drawables that sd-phone attaches to the player's hand while the phon
 
 | Set | Models | Used when |
 |---|---|---|
-| Plain | `sd_phone_<colour>` | `Foldable = false`, the single-screen phone |
-| Foldable, shut | `sd_phone_fold_<colour>` | `Foldable = true` and the hinge is closed |
-| Foldable, open | `sd_phone_fold_<colour>_open` | `Foldable = true` and the hinge is open |
-| Live screen | `sd_phone_dui_<colour>`, `sd_phone_dui` | `PropScreen.Enabled = true`: the phone UI is drawn on the prop's own screen |
+| Plain | `sd_phone_<finish>` | `Foldable = false`, the single-screen phone |
+| Foldable, shut | `sd_phone_fold_<finish>` | `Foldable = true` and the hinge is closed |
+| Foldable, open | `sd_phone_fold_<finish>_open` | `Foldable = true` and the hinge is open |
+| Live screen | `sd_phone_dui_<finish>` | `PropScreen.Enabled = true`: the phone UI is drawn on the prop's own screen |
+
+`<finish>` is `matte`, `gloss` or `leather`. A model has no colour of its own: the game colours it from a tint palette, one row per phone colour (see [Colours and finishes](#colours-and-finishes)), so the 41 colours are 3 models per set and the whole pack is 594 archetypes and about 26 MB.
+
+> **Needs an sd-phone that knows the palette** (the release after 1.1.1). Packs up to and including `ff2f037` had one model per colour (`sd_phone_<colour>`, 1,512 archetypes); an older sd-phone asks for those names and finds nothing in this pack, so update the two together.
 
 ### Three logos
 
-Every set exists with each of three marks on its back. The name starts with a different stem and is otherwise the same (`sd_ifruit_<colour>`, `sd_generic_fold_<colour>_open`, `sd_generic_dui_<colour>` and so on):
+Every set exists with each of three marks on its back. The name starts with a different stem and is otherwise the same (`sd_ifruit_<finish>`, `sd_generic_fold_<finish>_open`, `sd_generic_dui_<finish>` and so on):
 
 | Logo | Classic stem | Slate stem |
 |---|---|---|
@@ -35,12 +39,12 @@ The models above are the **classic** design: flat brushed rails, a raised camera
 
 | Set | Slate model |
 |---|---|
-| Plain | `sd_slate_<colour>` |
-| Foldable, shut | `sd_slate_fold_<colour>` |
-| Foldable, open | `sd_slate_fold_<colour>_open` |
-| Live screen | `sd_slate_dui_<colour>`, `sd_slate_dui` |
+| Plain | `sd_slate_<finish>` |
+| Foldable, shut | `sd_slate_fold_<finish>` |
+| Foldable, open | `sd_slate_fold_<finish>_open` |
+| Live screen | `sd_slate_dui_<finish>` |
 
-With another logo the stem changes as in the table above (`sd_ifruit_slate_<colour>`, `sd_generic_slate_fold_<colour>`). Slate comes in the same 41 colours and is exactly the size of the classic phone with the cameras inside the same footprint, so every case and every trim position fits both. Its screens (`sd_slate_screen`, `sd_slate_fold_cover`, `sd_slate_fold_screen` in the shared dictionary) are the same pictures with the pill painted out.
+With another logo the stem changes as in the table above (`sd_ifruit_slate_<finish>`, `sd_generic_slate_fold_<finish>`). Slate comes in the same 41 colours and is exactly the size of the classic phone with the cameras inside the same footprint, so every case and every trim position fits both. Its screens (`sd_slate_screen`, `sd_slate_fold_cover`, `sd_slate_fold_screen` in the shared dictionary) are the same pictures with the pill painted out.
 
 With sd-phone's `Looks` setting on (`configs/phone.lua`, on by default) each player picks the design and the logo of their own phone at a case store, on its Phone tab; `Looks.Designs` says which designs the server has (both, or only one, which everybody then holds) and `Looks.Models` which logos each comes with. To make Slate the only design instead, point the classic names at it: `PropPrefix = 'sd_slate_'`, `FoldPropPrefix = 'sd_slate_fold_'`, `PropScreen.Model = 'sd_slate_dui'`.
 
@@ -96,12 +100,14 @@ PropScreen = { Model = 'sd_ifruit_dui', ... },
 
 ## Colours and finishes
 
+Each finish is a model (`matte`, `gloss`, `leather`); each colour is a row of the tint palette `sd_phone_pal`, in the order of the table below (black is row 0, leather_tan row 40). sd-phone puts the row on the prop it creates with `SetObjectTextureVariation(object, row)`; a prop nobody coloured is black. Within a row the palette has a band of columns for each part of the phone (frame, polished edges, back glass, camera plateau, leather, the parts that are the same on every phone, the logo), which is how one model is a black phone with a gold frame or a white one with a dark logo.
+
 | Finish | Colours |
 |---|---|
-| Frosted glass | black, blue, green, orange, pink, purple, red, yellow, white, silver, graphite, titanium, gold, rosegold, bronze, mocha, cream, burgundy, coral, peach, lime, mint, sage, forest, teal, cyan, skyblue, navy, indigo, lavender, magenta, rose |
-| Polished glass | jetblack, pearl, ruby, sapphire |
-| Two-tone, a gold frame | blackgold, whitegold |
-| Leather case | leather_brown, leather_black, leather_tan |
+| Frosted glass (`matte`) | black, blue, green, orange, pink, purple, red, yellow, white, silver, graphite, titanium, gold, rosegold, bronze, mocha, cream, burgundy, coral, peach, lime, mint, sage, forest, teal, cyan, skyblue, navy, indigo, lavender, magenta, rose |
+| Polished glass (`gloss`) | jetblack, pearl, ruby, sapphire |
+| Two-tone, a gold frame (`matte`) | blackgold, whitegold |
+| Leather case (`leather`) | leather_brown, leather_black, leather_tan |
 
 ## Model
 
@@ -113,20 +119,21 @@ A leather-case colour is the same phone inside a case that wraps the sides and b
 
 | Part | Shader | Texture |
 |---|---|---|
-| Body, frame, buttons, lenses, case | `normal_spec.sps` | `sd_phone_<colour>_diffuse` 512² BC1, embedded; `sd_phone_normal`, `sd_phone_spec` shared |
+| Body, frame, buttons, lenses, case | `normal_spec_tnt.sps` | `sd_phone_body` (`sd_phone_body_hide` on the leather finish) 512² BC1, grey; `sd_phone_pal` 256 x 64, the tint palette; `sd_phone_normal`, `sd_phone_spec`; all shared |
 | Screen | `emissive.sps` | `sd_phone_screen`, `sd_phone_fold_cover` 1024 x 2048, `sd_phone_fold_screen` 2048², shared |
-| Logo, ports, grilles, screws, antenna lines | `decal.sps` | `sd_phone_details` / `sd_ifruit_details` / `sd_generic_details` 1024² BC3, shared |
+| Ports, grilles, screws, antenna lines | `decal.sps` | `sd_phone_details` / `sd_ifruit_details` / `sd_generic_details` 1024² BC3, shared |
+| Logo | `decal_tnt.sps` | the same sheet, made light or dark by the palette |
 
-The first three sets (SD on both designs, iFruit on the classic one) carry their colour atlas inside each drawable; the three added later (the plain ring on both, iFruit on Slate) take it from the dictionary, which keeps those models about a fifth smaller. Everything else lives in `stream/sd_phone_shared.ytd`, which every archetype names as its texture dictionary, so a texture is changed once for all models. The live-screen models use `stream/sd_phone_dui.ytd` instead, so sd-phone can replace `sd_phone_screen` there without touching the phones other players hold.
+No drawable carries a texture of its own. Everything lives in `stream/sd_phone_shared.ytd`, which every archetype names as its texture dictionary, so a texture is changed once for all models. The live-screen models use `stream/sd_phone_dui.ytd` instead, so sd-phone can replace `sd_phone_screen` there without touching the phones other players hold.
 
 Each drawable carries a small cool-white light just in front of the screen, so a phone in use lights the hand and face at night. Collision is a box bound (`PLASTIC_HIGH_DENSITY`) embedded in the drawable, so the props work both attached to a ped and spawned as world objects.
 
 Local axes are X across the screen, Y through it and Z up it, origin at the geometry centre, with the screen facing `-Y`:
 
 ```
-sd_phone_<colour>             min(-0.0399, -0.0019, -0.0817)  max(0.0399, 0.0116, 0.0817)
-sd_phone_fold_<colour>        min(-0.0398, -0.0035, -0.0817)  max(0.0392, 0.0103, 0.0817)
-sd_phone_fold_<colour>_open   min(-0.0789, +0.0023, -0.0817)  max(0.0784, 0.0116, 0.0817)
+sd_phone_<finish>             min(-0.0399, -0.0019, -0.0817)  max(0.0399, 0.0116, 0.0817)
+sd_phone_fold_<finish>        min(-0.0398, -0.0035, -0.0817)  max(0.0392, 0.0103, 0.0817)
+sd_phone_fold_<finish>_open   min(-0.0789, +0.0023, -0.0817)  max(0.0784, 0.0116, 0.0817)
 ```
 
 That is the convention GTA's own hand props use, so these weld into the `cellphone@` texting grip on `SKEL_R_Hand` (bone 28422) at a zero offset and rotation. The open body is twice as wide, so sd-phone offsets it in the hand; that offset lives in `configs/phone.lua` (`FoldOpenPropOffset`). The plain phone's screen is 73.4 x 158.4 mm centred on `(0, -0.00186, 0)`, which is what `PropScreen.ScreenCentre` and `ScreenSize` describe.
