@@ -186,3 +186,7 @@ Copy the `sd_phone_shared.ytd` from one of them over `stream/sd_phone_shared.ytd
 ## Credits
 
 Phone and case models by **Samuels Development**. The iFruit mark and the brand sticker marks are Rockstar Games' own, from Grand Theft Auto V. Sticker glyphs from [Lucide](https://lucide.dev), ISC licence.
+
+## License
+
+GPL-3.0, the same as [sd-phone](https://github.com/Samuels-Development/sd-phone). See [LICENSE](LICENSE). The Rockstar Games marks and the Lucide glyphs credited above are not covered by it and keep their own terms.
